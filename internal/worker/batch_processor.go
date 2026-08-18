@@ -40,11 +40,12 @@ func (p *BatchProcessor) Process(ctx context.Context, job BatchJob) error {
 	if p.executor == nil {
 		return fmt.Errorf("batch executor is nil")
 	}
-	if job.MaxAttempts > 0 {
-		p.policy.Limit(job.MaxAttempts)
+	policy := p.policy
+	if job.MaxAttempts > 0 && policy.Attempts > job.MaxAttempts {
+		policy.Attempts = job.MaxAttempts
 	}
 	start := time.Now()
-	err := RunWithRetry(ctx, p.policy, func(callCtx context.Context) error { job.Attempts++; return p.executor.Execute(callCtx, job) })
+	err := RunWithRetry(ctx, policy, func(callCtx context.Context) error { job.Attempts++; return p.executor.Execute(callCtx, job) })
 	p.metrics.RecordRun()
 	if err != nil {
 		p.metrics.RecordFailure()

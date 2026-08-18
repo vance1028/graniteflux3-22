@@ -12,15 +12,6 @@ type RetryPolicy struct {
 	MaxDelay  time.Duration
 }
 
-func (p *RetryPolicy) Limit(attempts int) {
-	if attempts <= 0 {
-		return
-	}
-	if p.Attempts <= 0 || attempts < p.Attempts {
-		p.Attempts = attempts
-	}
-}
-
 func (p RetryPolicy) Delay(attempt int) time.Duration {
 	if attempt < 1 {
 		attempt = 1
